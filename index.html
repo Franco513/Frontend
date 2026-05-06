@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión Quirúrgica · UPDS</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div class="logo-text">
+        <h1>Gestión Quirúrgica</h1>
+        <span>UPDS · .NET 8 + PostgreSQL</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">General</div>
+      <a class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Entidades</div>
+      <a class="nav-item" data-page="pacientes" onclick="navigateTo('pacientes')">
+        <span class="nav-icon">🧑‍⚕️</span>
+        <span>Pacientes</span>
+      </a>
+      <a class="nav-item" data-page="cirujanos" onclick="navigateTo('cirujanos')">
+        <span class="nav-icon">🩺</span>
+        <span>Cirujanos</span>
+      </a>
+      <a class="nav-item" data-page="salas" onclick="navigateTo('salas')">
+        <span class="nav-icon">🏥</span>
+        <span>Salas Quirúrgicas</span>
+      </a>
+      <a class="nav-item" data-page="equipos" onclick="navigateTo('equipos')">
+        <span class="nav-icon">🔧</span>
+        <span>Equipos Médicos</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Operaciones</div>
+      <a class="nav-item" data-page="procedimientos" onclick="navigateTo('procedimientos')">
+        <span class="nav-icon">🔬</span>
+        <span>Procedimientos</span>
+      </a>
+      <a class="nav-item" data-page="programacion" onclick="navigateTo('programacion')">
+        <span class="nav-icon">📅</span>
+        <span>Programación</span>
+      </a>
+      <a class="nav-item" data-page="roles" onclick="navigateTo('roles')">
+        <span class="nav-icon">👥</span>
+        <span>Roles Quirúrgicos</span>
+      </a>
+      <a class="nav-item" data-page="timeline" onclick="navigateTo('timeline')">
+        <span class="nav-icon">⏱️</span>
+        <span>Timeline</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Recursos</div>
+      <a class="nav-item" data-page="inventario" onclick="navigateTo('inventario')">
+        <span class="nav-icon">📦</span>
+        <span>Inventario</span>
+        <span class="nav-badge" id="badge-inventario" style="display:none"></span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Legal</div>
+      <a class="nav-item" data-page="fallecimientos" onclick="navigateTo('fallecimientos')">
+        <span class="nav-icon">📋</span>
+        <span>Fallecimientos</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reportes</div>
+      <a class="nav-item" data-page="mis" onclick="navigateTo('mis')">
+        <span class="nav-icon">📈</span>
+        <span>Sistema MIS</span>
+      </a>
+      <a class="nav-item" data-page="consultas" onclick="navigateTo('consultas')">
+        <span class="nav-icon">🔍</span>
+        <span>Consultas Genéricas</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="header-title">
+      <h2 id="header-title">Dashboard</h2>
+    </div>
+    <div class="header-actions">
+      <div class="api-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Verificando...</span>
+      </div>
+      <button class="btn btn-secondary btn-icon" onclick="checkAPIStatus()" title="Verificar conexión">🔄</button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Resumen en tiempo real del sistema quirúrgico</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadDashboard()">🔄 Actualizar</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🧑‍⚕️</div>
+          <div class="stat-value" id="dash-stat-pacientes">—</div>
+          <div class="stat-label">Pacientes Activos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🩺</div>
+          <div class="stat-value" id="dash-stat-cirujanos">—</div>
+          <div class="stat-label">Cirujanos Activos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔬</div>
+          <div class="stat-value" id="dash-stat-procedimientos">—</div>
+          <div class="stat-label">Procedimientos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏥</div>
+          <div class="stat-value" id="dash-stat-salas">—</div>
+          <div class="stat-label">Salas Disponibles</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-value" id="dash-stat-alertas" style="color:var(--warning)">—</div>
+          <div class="stat-label">Alertas Inventario</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dash-panel">
+          <h4>📋 Procedimientos Recientes</h4>
+          <div id="dash-proc-list"><p style="color:var(--text-muted);font-size:12px">Cargando...</p></div>
+        </div>
+        <div class="dash-panel">
+          <h4>🏥 Estado de Salas</h4>
+          <div id="dash-salas-list"><p style="color:var(--text-muted);font-size:12px">Cargando...</p></div>
+        </div>
+        <div class="dash-panel" style="grid-column:1/-1">
+          <h4>📊 Distribución de Procedimientos por Estado</h4>
+          <div id="dash-estados"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PACIENTES -->
+    <div class="page" id="page-pacientes">
+      <div class="page-header">
+        <div><h2>Pacientes</h2><p>Gestión de pacientes registrados</p></div>
+        <button class="btn btn-primary" onclick="showModalPaciente()">➕ Nuevo Paciente</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Listado de Pacientes</h3>
+          <div class="table-search">
+            <span>🔍</span>
+            <input type="text" id="search-pacientes" placeholder="Buscar paciente...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadPacientes()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código</th><th>Nombre</th><th>Edad</th><th>Sangre</th>
+              <th>Diagnóstico</th><th>Alergias</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="pacientes-tbody">
+            <tr class="loading-row"><td colspan="7"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CIRUJANOS -->
+    <div class="page" id="page-cirujanos">
+      <div class="page-header">
+        <div><h2>Cirujanos</h2><p>Gestión del personal médico quirúrgico</p></div>
+        <button class="btn btn-primary" onclick="showModalCirujano()">➕ Nuevo Cirujano</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Listado de Cirujanos</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-cirujanos" placeholder="Buscar cirujano...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadCirujanos()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Nombre</th><th>Especialidad</th><th>Experiencia</th><th>Acciones</th></tr></thead>
+          <tbody id="cirujanos-tbody">
+            <tr class="loading-row"><td colspan="5"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SALAS -->
+    <div class="page" id="page-salas">
+      <div class="page-header">
+        <div><h2>Salas Quirúrgicas</h2><p>Control de quirófanos y disponibilidad</p></div>
+        <button class="btn btn-primary" onclick="showModalSala()">➕ Nueva Sala</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Salas Quirúrgicas</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-salas" placeholder="Buscar sala...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadSalas()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Número de Sala</th><th>Esterilidad</th><th>Disponibilidad</th><th>Última Limpieza</th><th>Acciones</th></tr></thead>
+          <tbody id="salas-tbody">
+            <tr class="loading-row"><td colspan="6"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EQUIPOS -->
+    <div class="page" id="page-equipos">
+      <div class="page-header">
+        <div><h2>Equipos Médicos</h2><p>Inventario y mantenimiento de equipos</p></div>
+        <button class="btn btn-primary" onclick="showModalEquipo()">➕ Nuevo Equipo</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Equipos Médicos</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-equipos" placeholder="Buscar equipo...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadEquipos()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Nombre</th><th>Fabricante</th><th>Estado</th><th>Último Mantenimiento</th><th>Acciones</th></tr></thead>
+          <tbody id="equipos-tbody">
+            <tr class="loading-row"><td colspan="6"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROCEDIMIENTOS -->
+    <div class="page" id="page-procedimientos">
+      <div class="page-header">
+        <div><h2>Procedimientos Quirúrgicos</h2><p>Gestión completa de procedimientos</p></div>
+        <button class="btn btn-primary" onclick="showModalProcedimiento()">➕ Nuevo Procedimiento</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Procedimientos</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-proc" placeholder="Buscar...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadProcedimientos()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Paciente</th><th>Sala</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr></thead>
+          <tbody id="proc-tbody">
+            <tr class="loading-row"><td colspan="8"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROGRAMACIÓN -->
+    <div class="page" id="page-programacion">
+      <div class="page-header">
+        <div><h2>Programación de Cirugías</h2><p>Solicitudes y aprobación de cirugías programadas</p></div>
+        <button class="btn btn-primary" onclick="showModalProgramacion()">📅 Solicitar Cirugía</button>
+      </div>
+      <div class="alert-banner alert-info" style="margin-bottom:16px">
+        ℹ️ Flujo: Solicitada → Aprobada → Ejecutada como Procedimiento Quirúrgico
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Programaciones</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-prog" placeholder="Buscar...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadProgramacion()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Paciente</th><th>Cirujano</th><th>Sala</th><th>Tipo</th><th>Hora Estimada</th><th>Prioridad</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="prog-tbody">
+            <tr class="loading-row"><td colspan="9"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="page" id="page-inventario">
+      <div class="page-header">
+        <div><h2>Inventario de Insumos</h2><p>Control de stock y alertas de reposición</p></div>
+        <button class="btn btn-primary" onclick="showModalInsumo()">➕ Nuevo Insumo</button>
+      </div>
+      <div id="inv-alert-banner" class="alert-banner alert-danger" style="display:none;margin-bottom:16px"></div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Insumos Quirúrgicos</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-inv" placeholder="Buscar insumo...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadInventario()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Nombre</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Nivel</th><th>Alerta</th><th>Acciones</th></tr></thead>
+          <tbody id="inv-tbody">
+            <tr class="loading-row"><td colspan="7"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROLES -->
+    <div class="page" id="page-roles">
+      <div class="page-header">
+        <div><h2>Roles Quirúrgicos</h2><p>Asignación de roles del equipo quirúrgico</p></div>
+        <button class="btn btn-primary" onclick="showModalRol()">➕ Asignar Rol</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Roles Asignados</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-roles" placeholder="Buscar rol...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadRoles()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Procedimiento</th><th>Cirujano</th><th>Rol</th><th>Acciones</th></tr></thead>
+          <tbody id="roles-tbody">
+            <tr class="loading-row"><td colspan="5"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="page" id="page-timeline">
+      <div class="page-header">
+        <div><h2>Timeline de Incidencias</h2><p>Registro cronológico de eventos quirúrgicos</p></div>
+        <button class="btn btn-primary" onclick="showModalTimeline()">➕ Nueva Incidencia</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Eventos del Timeline</h3>
+          <button class="btn btn-secondary btn-sm" onclick="loadTimeline()">🔄</button>
+        </div>
+        <div id="timeline-list" style="padding:0 20px 16px"></div>
+      </div>
+    </div>
+
+    <!-- FALLECIMIENTOS -->
+    <div class="page" id="page-fallecimientos">
+      <div class="page-header">
+        <div><h2>Registros de Fallecimiento</h2><p>Gestión legal de fallecimientos en quirófano</p></div>
+        <button class="btn btn-danger" onclick="showModalFallecimiento()">📋 Registrar Fallecimiento</button>
+      </div>
+      <div class="alert-banner alert-warning" style="margin-bottom:16px">
+        ⚠️ Los registros pendientes requieren legalización por Gestión Legal
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Registros de Fallecimiento</h3>
+          <div class="table-search">
+            <span>🔍</span><input type="text" id="search-fall" placeholder="Buscar...">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadFallecimientos()">🔄</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Paciente</th><th>Procedimiento</th><th>Fecha/Hora</th><th>Causa</th><th>Estado Legal</th><th>Acciones</th></tr></thead>
+          <tbody id="fall-tbody">
+            <tr class="loading-row"><td colspan="7"><span class="loading-spinner"></span> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MIS -->
+    <div class="page" id="page-mis">
+      <div class="page-header">
+        <div><h2>Sistema MIS</h2><p>Management Information System — Consultas de negocio</p></div>
+      </div>
+      <div class="tabs" style="flex-wrap:wrap">
+        <div class="tab active" data-tab="uc01" onclick="switchMISTab('uc01')">UC01</div>
+        <div class="tab" data-tab="uc02" onclick="switchMISTab('uc02')">UC02</div>
+        <div class="tab" data-tab="uc03" onclick="switchMISTab('uc03')">UC03</div>
+        <div class="tab" data-tab="uc04" onclick="switchMISTab('uc04')">UC04</div>
+        <div class="tab" data-tab="uc05" onclick="switchMISTab('uc05')">UC05</div>
+        <div class="tab" data-tab="uc06" onclick="switchMISTab('uc06')">UC06</div>
+        <div class="tab" data-tab="uc07" onclick="switchMISTab('uc07')">UC07</div>
+        <div class="tab" data-tab="uc08" onclick="switchMISTab('uc08')">UC08</div>
+        <div class="tab" data-tab="uc09" onclick="switchMISTab('uc09')">UC09</div>
+        <div class="tab" data-tab="uc10" onclick="switchMISTab('uc10')">UC10</div>
+      </div>
+      <div id="mis-content"></div>
+    </div>
+
+    <!-- CONSULTAS GENÉRICAS -->
+    <div class="page" id="page-consultas">
+      <div class="page-header">
+        <div><h2>Consultas Genéricas</h2><p>Reportes y consultas predefinidas del sistema</p></div>
+      </div>
+      <div class="tabs" style="flex-wrap:wrap">
+        <div class="tab active" data-cg="cg01-listado-procedimientos-paciente-sala" onclick="runConsulta('cg01-listado-procedimientos-paciente-sala')">CG01</div>
+        <div class="tab" data-cg="cg02-count-procedimientos-por-estado" onclick="runConsulta('cg02-count-procedimientos-por-estado')">CG02</div>
+        <div class="tab" data-cg="cg03-promedio-experiencia-por-especialidad" onclick="runConsulta('cg03-promedio-experiencia-por-especialidad')">CG03</div>
+        <div class="tab" data-cg="cg04-salas-disponibles" onclick="runConsulta('cg04-salas-disponibles')">CG04</div>
+        <div class="tab" data-cg="cg05-insumos-bajo-stock" onclick="runConsulta('cg05-insumos-bajo-stock')">CG05</div>
+        <div class="tab" data-cg="cg06-cirujanos-por-especialidad" onclick="runConsulta('cg06-cirujanos-por-especialidad')">CG06</div>
+        <div class="tab" data-cg="cg07-procedimientos-por-sala" onclick="runConsulta('cg07-procedimientos-por-sala')">CG07</div>
+        <div class="tab" data-cg="cg08-fallecidos-mes" onclick="runConsulta('cg08-fallecidos-mes')">CG08</div>
+      </div>
+      <div id="cg-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- SCRIPTS -->
+<script src="js/api.js"></script>
+<script src="js/pages.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    checkAPIStatus();
+    setInterval(checkAPIStatus, 30000);
+    navigateTo('dashboard');
+    // Show inv badge if exists
+    const badge = document.getElementById('badge-inventario');
+    if(badge && badge.textContent) badge.style.display='';
+  });
+</script>
+
+</body>
+</html>
